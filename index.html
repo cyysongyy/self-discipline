@@ -200,8 +200,8 @@ dialog .acts{justify-content:center;margin-top:18px}
 
 <script>
 {
-/* address of backend/Code.gs once it is deployed; empty = no cloud */
-const API='';
+/* address of backend/Code.gs ; empty = no cloud */
+const API='https://script.google.com/macros/s/AKfycbwVmwsTWD-4JgoZ3Pt5VK7vN_GYplI7txDMjbe3AQoYpTnEc5fwrCTqwOjB5iLRxrEi/exec';
 const CLOUD=!!(API&&window.crypto?.subtle&&window.CompressionStream);
 const KEY='class-pledge-v2', SYNC='class-pledge-sync', OLD='self-discipline-3a-v1', MAX=12;
 /* a new device starts with an empty class. Never put student names in this public file. */
