@@ -29,6 +29,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 h1{background:var(--paper);color:var(--blue);font-size:clamp(25px,3.6vw,42px);line-height:1.15;padding:9px 18px 11px;border-radius:4px;transform:rotate(-.6deg)}
 .cls{display:flex;align-items:center;gap:8px}
 select{min-height:46px;border:2px solid #8B96C9;border-radius:10px;background:#fff;color:var(--ink);padding:4px 10px;max-width:100%}
+.cls b{font-weight:400;font-size:22px}
 .cls select{font-size:20px;border-color:#fff}
 #cloud{min-height:46px;padding:4px 12px;border-radius:12px;background:var(--deep);font-size:16px}#cloud.bad{background:#fff;color:#A3231F}
 .code{font:700 27px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;margin-top:10px;user-select:all;overflow-wrap:anywhere}
@@ -88,7 +89,7 @@ svg.ic{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;strok
 
 /* week */
 .panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;margin-top:14px}
-.boss :is(#load,#loadc,#addc,#delc,[data-a=join],[data-a=stop],[data-a=del]){display:none}
+.boss :is(#load,#loadc,#addc,#delc,[data-a=join],#swap,[data-a=stop],[data-a=del]){display:none}
 #atbl .btn{min-height:44px}
 .seg{display:flex;justify-content:center;gap:6px;margin:14px 0 10px}.seg button{min-height:46px;min-width:60px;padding:4px 12px;border-radius:12px;background:var(--deep)}.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
 .scroll{overflow-x:auto;margin-top:8px}table{width:100%;border-collapse:collapse}
@@ -147,7 +148,7 @@ dialog .acts{justify-content:center;margin-top:18px}
 .chart{padding:10px 10px 88px}h1{width:100%;text-align:center}nav{width:100%}nav button{flex:1;padding:6px 4px}
 .strip{padding:8px 6px}.train{gap:5px;grid-template-columns:46px repeat(var(--n),minmax(62px,1fr));justify-content:start}.car:before{left:-5px;width:5px}
 .car:after{inset-inline:6%}.row{grid-template-columns:82px minmax(0,1fr);gap:8px}.tag{font-size:16px}.panel{padding:14px 10px}
-.sum{gap:6px}.sum div{font-size:15px}.pledge li{padding:10px 14px;gap:12px}.pock{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.slot span{font-size:14px}.cls{width:100%}.cls select{flex:1}
+.sum{gap:6px}.sum div{font-size:15px}.pledge li{padding:10px 14px;gap:12px}.pock{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.slot span{font-size:14px}.cls{width:100%}.cls select,.cls b{flex:1}
 #items li{grid-template-columns:46px minmax(0,1fr) 46px 46px;padding-bottom:12px;border-bottom:1.5px solid #D5DBF2}#items .sy{grid-column:1/-1;grid-row:2}#items select{grid-column:1/-1;grid-row:3}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -157,7 +158,7 @@ dialog .acts{justify-content:center;margin-top:18px}
   <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
   <header>
     <h1>班級經營：自律小宣言</h1>
-    <div class="cls"><label class="sr" for="cls">班級</label><select id="cls"></select><button id="cloud" hidden></button></div>
+    <div class="cls"><b id="cn"></b><button class="btn" id="swap">換班級</button><select id="cls" aria-label="班級" hidden></select><button id="cloud" hidden></button></div>
     <nav aria-label="頁面">
       <button data-v="today">卡片</button><button data-v="all" hidden>各班</button><button data-v="week">統計</button><button data-v="pledge">宣言</button><button data-v="set">設定</button><button id="leave" hidden>離開</button>
     </nav>
@@ -188,7 +189,7 @@ dialog .acts{justify-content:center;margin-top:18px}
     <div class="panel"><h2>班級</h2>
       <label class="fld"><span>班級名稱</span><input type="text" id="cname" maxlength="16" autocomplete="off"></label>
       <label class="fld"><span>小火車上的話</span><input type="text" id="cmotto" maxlength="40" autocomplete="off"></label>
-      <div class="acts"><button class="btn main" id="addc">新增班級</button><button class="btn" id="loadc">匯入班級檔案</button><button class="btn" id="savec">匯出這個班級</button><button class="btn" id="delc">刪除這個班級</button></div><p class="note">每班有自己的同學、項目、顏色和統計。匯出的班級檔案有名單和項目，沒有卡片紀錄。</p></div>
+      <div class="acts"><button class="btn main" id="addc">新增班級</button><button class="btn" id="loadc">匯入班級檔案</button><button class="btn" id="savec">匯出這個班級</button><button class="btn" id="delc">從這台裝置移除</button></div><p class="note">一台裝置一次只開一個班，要看別班得輸入那班的代碼。匯出的班級檔案有名單和項目，沒有卡片紀錄。</p></div>
     <div class="panel" id="cpanel" hidden><h2>雲端同步</h2><div id="cbox"></div></div>
     <div class="panel"><h2>同學</h2><p class="note" style="margin:0">改了就會自動存好。掛袋會照座號排。</p>
       <ul class="edit" id="stu"></ul><div class="acts"><button class="btn main" id="adds">新增同學</button><button class="btn" id="paste">貼上名單</button></div></div>
@@ -291,7 +292,7 @@ function build(){
   const n=C.cards.length;
   document.body.style.setProperty('--n',n||1);document.body.style.setProperty('--m',Math.min(n,4)||1);
   $('today').className=(n>5?'wide ':'')+(P.length>12?'many':'');
-  $('cls').innerHTML=S.classes.map(c=>`<option value="${c.id}">${esc(c.name||'未命名班級')}</option>`).join('');$('cls').value=C.id;
+  $('cls').innerHTML=(boss?S.classes:[C]).map(c=>`<option value="${c.id}">${esc(c.name||'未命名班級')}</option>`).join('');$('cls').value=C.id;$('cls').hidden=!boss;$('swap').hidden=$('cn').hidden=boss;$('cn').textContent=C.name||'未命名班級';
   $('motto').textContent=C.motto;$('motto').hidden=!C.motto;
   $('train').innerHTML=ENGINE+C.cards.map((c,k)=>`<button class="car" data-k="${k}" ${col(c)}><b><span class="wins">${P.length>10?'<em></em>':'<i></i>'.repeat(P.length)}</span><span>${esc(kn(c))}</span></b></button>`).join('');
   $('grid').innerHTML=P.length&&n?P.map((p,i)=>`<div class="row"><button class="tag" data-i="${i}"><b>${esc(p.seat)}</b><span class="nm">${esc(p.name||'同學')}</span>${HEART}</button><div class="pock">${C.cards.map((c,k)=>`<button class="slot" data-i="${i}" data-k="${k}" ${col(c)}><span>${ic(c)}${esc(kn(c))}</span></button>`).join('')}</div></div>`).join('')+
@@ -439,7 +440,7 @@ if(synth)synth.getVoices();
 
 /* settings: every change saves itself */
 function fill(){
-  $('cname').value=C.name;$('cmotto').value=C.motto;$('snd').checked=S.sound;$('delc').disabled=S.classes.length<2;$('addi').disabled=C.cards.length>=MAX;
+  $('cname').value=C.name;$('cmotto').value=C.motto;$('snd').checked=S.sound;$('delc').disabled=!C.students.length;$('addi').disabled=C.cards.length>=MAX;
   cloudBox();
   $('stu').innerHTML=P.map(p=>`<li data-id="${p.id}"><input type="text" data-f="seat" inputmode="numeric" maxlength="4" aria-label="座號" placeholder="座號" autocomplete="off" value="${esc(p.seat)}"><input type="text" data-f="name" maxlength="12" aria-label="姓名" placeholder="姓名" autocomplete="off" value="${esc(p.name)}"><button class="x" aria-label="刪除${esc(name(p))}">${X}</button></li>`).join('');
   $('items').innerHTML=C.cards.map((k,i)=>`<li data-id="${k.id}"><button class="dot" ${col(k)} aria-label="換${esc(kn(k))}的顏色"></button><input type="text" data-f="name" maxlength="12" aria-label="卡片上的字" placeholder="卡片上的字" autocomplete="off" value="${esc(k.name)}"><input type="text" class="sy" data-f="say" maxlength="24" aria-label="念的句子" placeholder="我會${esc(k.name)}" autocomplete="off" value="${esc(k.say)}"><select data-f="icon" aria-label="圖案">${Object.entries(ICONS).map(([v,[l]])=>`<option value="${v}"${v===k.icon?' selected':''}>${l}</option>`).join('')}</select><button class="x up" aria-label="${esc(kn(k))}往前移"${i?'':' disabled'}>${UP}</button><button class="x del" aria-label="刪除${esc(kn(k))}">${X}</button></li>`).join('');
@@ -478,9 +479,9 @@ function color(k){
   const set=c=>{k.color=c;store();redo()};
   all('.pal button').forEach(b=>b.onclick=()=>{$('dlg').close();set(b.dataset.c)});$('anyc').onchange=e=>set(e.target.value);
 }
-const newClass=n=>{const c={id:uid(),name:n,motto:C.motto,students:[],cards:C.cards.map(k=>({...k,id:uid()})),days:{}};S.classes.push(c);S.cur=c.id;store();redo();scrollTo(0,0);$('cname').focus();$('cname').select();toast('新增了一個班級，宣言項目先照原來的')};
+const newClass=n=>swap({id:uid(),name:n,motto:C.motto,students:[],cards:C.cards.map(k=>({...k,id:uid()})),days:{}},null,()=>{show('set');$('cname').focus();$('cname').select();toast('新增了一個班級，宣言項目先照原來的')});
 $('addc').onclick=()=>newClass('新班級');
-$('delc').onclick=()=>ask(`刪除「${C.name||'未命名班級'}」？`,M[C.id]?'<p>只會從這台裝置移除。雲端紀錄還在，用班級代碼可以再打開。</p>':'<p>這個班的同學、宣言項目和卡片紀錄都會刪掉。</p>',[['刪除',()=>{const c=C;change(()=>{S.classes=S.classes.filter(x=>x!==c);S.cur=S.classes[0].id;delete M[c.id];saveLinks()},`刪除了「${c.name}」`);redo()}]]);
+$('delc').onclick=()=>ask(`從這台裝置移除「${C.name||'未命名班級'}」？`,M[C.id]?`<p>雲端紀錄還在，用班級代碼可以再打開。</p><p class="code">${pretty(M[C.id].code)}</p>`:'<p>這個班沒有存到雲端，同學、宣言項目和卡片紀錄都會刪掉。</p>',[['移除',()=>{const c=C,f=first().classes[0];change(()=>{S.classes=S.classes.filter(x=>x!==c);S.classes.push(f);S.cur=f.id;delete M[c.id];saveLinks()},`移除了「${c.name}」`);redo()}]]);
 $('paste').onclick=()=>{
   ask('貼上名單','<p>一行一位，例如「8 王小明」。沒有寫座號會自動接下去。</p><textarea id="list" aria-label="名單"></textarea>',[['加入',()=>{
     let next=Math.max(0,...C.students.map(p=>parseInt(p.seat)||0))+1;const add=[];
@@ -491,7 +492,7 @@ $('paste').onclick=()=>{
   let text='';$('list').oninput=e=>text=e.target.value;$('list').focus();
 };
 $('snd').onchange=e=>{S.sound=e.target.checked;store();ding([659,880])};
-$('save').onclick=()=>save(JSON.stringify(S),'application/json',`自律小宣言備份-${today()}.json`);
+$('save').onclick=()=>save(JSON.stringify(boss?S:{...S,classes:[C]}),'application/json',`自律小宣言備份-${today()}.json`);
 $('load').onclick=$('loadc').onclick=()=>$('file').click();
 $('savec').onclick=()=>save(JSON.stringify({type:'self-discipline-class',name:C.name,motto:C.motto,students:P.map(({seat,name})=>({seat,name})),cards:C.cards.map(({name,say,color,icon})=>({name,say,color,icon}))},null,1),'application/json',`${C.name}-班級檔案.json`);
 /* a class file adds one class; a backup replaces everything */
@@ -499,13 +500,15 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   try{o=JSON.parse(await f.text())}catch{}
   if(o&&o.type==='self-discipline-class'&&Array.isArray(o.students)&&Array.isArray(o.cards)){
     const ids=l=>l.filter(x=>x&&typeof x==='object').map(x=>({...x,id:uid()})),c=clean({classes:[{id:uid(),name:o.name,motto:o.motto,students:ids(o.students),cards:ids(o.cards),days:{}}]}).classes[0];
-    const same=S.classes.find(x=>x.name===c.name&&c.students.length&&c.students.every(p=>x.students.some(q=>q.seat===p.seat&&q.name===p.name)));
-    if(same){S.cur=same.id;store();redo();if(view==='week')week();return toast(`「${c.name}」已經在這台裝置了`)}
-    change(()=>{S.classes=S.classes.filter(x=>x.students.length||Object.keys(x.days).length||x.name!==FIRST.name);S.classes.push(c);S.cur=c.id},`加入了「${c.name}」，共${c.students.length}位同學`);
-    return redo();
+    if(C.name===c.name&&c.students.length&&c.students.every(p=>C.students.some(q=>q.seat===p.seat&&q.name===p.name)))return toast(`「${c.name}」已經在這台裝置了`);
+    return swap(c,null,()=>toast(`加入了「${c.name}」，共${c.students.length}位同學`));
   }
   if(!o||!Array.isArray(o.classes)&&!(Array.isArray(o.names)&&o.days))return toast('這個檔案不是自律小宣言的檔案');
-  ask('用備份換掉現在的紀錄？','<p>現在所有班級、同學和卡片都會換成備份裡的。</p>',[['還原',()=>{change(()=>{S=clean(o)},'還原好了');redo()},1]])};
+  const l=clean(o).classes,back=c=>()=>{
+    if(c.id!==C.id)return swap(c,null,()=>toast('還原好了'));
+    change(()=>{S.classes[S.classes.indexOf(C)]=c},'還原好了');redo()};
+  if(l.length>1)return ask('要還原哪一班？','<p>一台裝置一次只開一個班。</p>',l.map(c=>[c.name||'未命名班級',back(c)]));
+  ask(`還原「${l[0].name}」的備份？`,`<p>${l[0].id===C.id?'這個班現在的同學和卡片會換成備份裡的。':'會打開備份裡的這個班。'}</p>`,[['還原',back(l[0]),1]])};
 $('wipe').onclick=()=>ask(`清除「${C.name}」的卡片？`,'<p>每一天的卡片都會清掉，同學和宣言項目會留著。</p>',[['清除',()=>{change(()=>{C.days={}},'卡片都清除了');redo()}]]);
 
 /* ---- cloud ----
@@ -599,7 +602,7 @@ function pushAll(){if(CLOUD)for(const c of S.classes)if(M[c.id]&&canon(c)!==M[c.
 
 function cloudBox(){
   const m=M[C.id];$('cpanel').hidden=!CLOUD;badge();if(!CLOUD)return;
-  $('cbox').innerHTML=m?`<p>這個班的代碼</p><p class="code" style="margin-top:0">${pretty(m.code)}</p><p class="note">在另一台裝置按「輸入班級代碼」就能看到同一份紀錄。有代碼的人都能看和改，請只給這班的老師。代碼請抄下來。</p><div class="acts"><button class="btn main" data-a="copy">複製代碼</button><button class="btn" data-a="join">輸入其他班級代碼</button><button class="btn" data-a="stop">這台停止同步</button><button class="btn" data-a="del">刪除雲端紀錄</button></div>`
+  $('cbox').innerHTML=m?`<p>這個班的代碼</p><p class="code" style="margin-top:0">${pretty(m.code)}</p><p class="note">在另一台裝置按「輸入班級代碼」就能看到同一份紀錄。有代碼的人都能看和改，請只給這班的老師。代碼請抄下來。</p><div class="acts"><button class="btn main" data-a="copy">複製代碼</button><button class="btn" data-a="join">換班級</button><button class="btn" data-a="stop">這台停止同步</button><button class="btn" data-a="del">刪除雲端紀錄</button></div>`
    :`<p class="note" style="margin:0">打開後會得到一組班級代碼，換電腦或用平板輸入代碼，就能看到同一份紀錄。不用帳號，內容會先加密再上傳。</p><div class="acts"><button class="btn main" data-a="on">把這個班存到雲端</button><button class="btn" data-a="join">輸入班級代碼</button></div>`;
 }
 $('cbox').onclick=e=>{
@@ -612,24 +615,72 @@ $('cbox').onclick=e=>{
     try{await call({op:'del',id:(await unlock(m.code)).id});if(M[id]===m)delete M[id];saveLinks();if(view==='set')fill();else badge();toast('雲端紀錄刪除了')}catch{toast('連不上雲端，還沒有刪除')}}]]);
 };
 $('cloud').onclick=()=>state[C.id]==='off'?sync(C.id):show('set');
+/* ---- one class at a time ----
+   A device shows one class. Another class needs its code, and the class being left is taken off the
+   device only after the cloud has confirmed every change, so nothing is lost. */
+async function saved(id){
+  if(!CLOUD||!M[id])return false;
+  for(let n=0;n<4;n++){
+    while(busy[id])await new Promise(ok=>setTimeout(ok,150));
+    setState(id,'busy');await sync(id);
+    const c=S.classes.find(x=>x.id===id);
+    if(!c||!M[id]||state[id]==='off')return false;
+    if(state[id]==='ok'&&canon(c)===M[id].base)return true;
+  }
+  return false;
+}
+const blank=c=>!c.students.length&&!Object.keys(c.days).length;
+const drop1=id=>{S.classes=S.classes.filter(x=>x.id!==id);delete M[id];delete state[id]};
+/* save a class to the cloud, show its code, then go on */
+async function stash(c,then,label){
+  if(!M[c.id]){M[c.id]={code:newCode(),v:0,base:null};saveLinks()}
+  toast('正在存到雲端');
+  if(!await saved(c.id))return toast('還沒存到雲端，請確認網路後再試一次');
+  const code=M[c.id].code;$('toast').className='off';
+  ask(`「${c.name||'未命名班級'}」的班級代碼`,`<p class="code">${pretty(code)}</p><p class="note">這個班已經存好。之後要用代碼才能打開，請先抄下來。</p>`,[[label,async()=>{if(await saved(c.id))then();else toast('還沒存到雲端，請確認網路後再試一次')},1]]);
+}
+function swap(next,link,done){
+  const old=C,go=()=>{
+    drop1(old.id);S.classes=S.classes.filter(x=>x.id!==next.id);S.classes.push(next);S.cur=next.id;delete M[next.id];if(link)M[next.id]=link;
+    saveLinks();store();redo();if(view==='week')week();if(view==='pledge'||view==='all')show('today');done();if(link)sync(next.id)};
+  if(blank(old))return go();
+  if(!CLOUD)return toast('這台裝置連不上雲端，沒辦法換班級');
+  if(M[old.id])return stash(old,go,'抄好了，換班級');
+  ask(`先把「${old.name||'未命名班級'}」存到雲端？`,'<p>一台裝置一次只開一個班。換班級前要先存好，紀錄才不會不見。</p>',[['存到雲端',()=>stash(old,go,'抄好了，換班級'),1]]);
+}
+/* classes left over from the version that kept several on one device */
+const others=()=>boss?[]:S.classes.filter(c=>c!==C);
+async function putAway(){
+  if(boss)return;
+  for(const{id}of others()){
+    const c=()=>others().find(x=>x.id===id);
+    if(!c())continue;
+    if(blank(c())&&!M[id]||await saved(id)&&!boss&&c()){drop1(id);saveLinks();store()}
+  }
+}
 function join(){
-  let t='';
-  ask('輸入班級代碼','<input type="text" id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="班級代碼" placeholder="XXXX-XXXX-XXXX">',[['打開',async()=>{
+  let t='';const rest=others().filter(c=>!M[c.id]);
+  ask('輸入班級代碼','<input type="text" id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="班級代碼" placeholder="XXXX-XXXX-XXXX">'+
+    (rest.length?`<p class="note">這台裝置還有沒存到雲端的班級。點一下存好，就會得到代碼。</p><div class="acts" id="rest">${rest.map(c=>`<button class="btn" data-id="${c.id}">${esc(c.name||'未命名班級')}</button>`).join('')}</div>`:''),[['打開',async()=>{
     const code=tidy(t);if(/^\d{4,8}$/.test(code))return every(code);
     if(code.length!==12)return toast('班級代碼是 12 個字，請再看一次');
+    if(M[C.id]?.code===code)return toast('這個班已經打開了');
     toast('正在打開');
     let c,v;
     try{const{id,key}=await unlock(code),r=await call({op:'get',id,v:0});if(!r.data)return toast('找不到這個代碼，請再看一次');c=await open_(key,r.data);v=r.v}catch{return toast('連不上雲端，請等一下再試')}
-    if(S.classes.some(x=>x.id===c.id)){if(!M[c.id])M[c.id]={code,v:0,base:null}}
-    else{
-      /* an unused copy of the same list, or the empty starting class, makes way */
-      const who=x=>x.students.map(p=>p.seat+p.name).sort().join();
-      S.classes=S.classes.filter(x=>M[x.id]||Object.keys(x.days).length||!(x.name===c.name&&who(x)===who(c)||!x.students.length&&x.name===FIRST.name));
-      S.classes.push(c);M[c.id]={code,v,base:canon(c)}}
-    S.cur=c.id;saveLinks();store();redo();if(view==='week')week();sync(c.id);toast(`打開了「${c.name}」`);
+    const hi=()=>toast(`打開了「${c.name}」`),who=x=>x.students.map(p=>p.seat+p.name).sort().join();
+    /* the same class is already here, or was: keep this device's own changes and merge them */
+    const mine=S.classes.find(x=>x.id===c.id);
+    if(mine===C){if(!M[c.id])M[c.id]={code,v:0,base:null};saveLinks();fill();badge();sync(c.id);return hi()}
+    if(mine)return swap(mine,M[c.id]||{code,v:0,base:null},hi);
+    /* an unused copy of the same list makes way */
+    if(!M[C.id]&&!Object.keys(C.days).length&&C.name===c.name&&who(C)===who(c))C.students=[];
+    swap(c,{code,v,base:canon(c)},hi);
   },1]]);
   $('code').oninput=e=>t=e.target.value;$('code').focus();
+  if(rest.length)$('rest').onclick=e=>{const c=S.classes.find(x=>x.id===e.target.dataset.id);if(!c)return;$('dlg').close();stash(c,()=>{drop1(c.id);saveLinks();store();toast('收好了')},'抄好了')};
 }
+$('swap').onclick=join;
 /* all classes at once. Kept in memory only: nothing is saved on this device, and leaving or 15 idle minutes ends it */
 let missing=0;
 async function every(pass){
@@ -655,7 +706,7 @@ function overview(){
 }
 $('atbl').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;S.cur=b.dataset.id;pick();build();show('week');sync(C.id)};
 setInterval(()=>{if(!document.hidden){if(boss&&view==='all')S.classes.forEach(c=>sync(c.id));else sync(C.id)}},45000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(C.id)});addEventListener('online',()=>sync(C.id));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(C.id)});addEventListener('online',()=>{sync(C.id);putAway()});
 
 function show(v){stop();view=v;for(const s of['today','all','week','pledge','set'])$(s).hidden=s!==v;
   all('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -666,7 +717,7 @@ all('nav [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function roll(){const t=today();if(t!==seen){if(day===seen)move(t);seen=t}}
 setInterval(roll,30000);document.addEventListener('visibilitychange',roll);
 addEventListener('storage',e=>{if(boss)return;if(e.key===SYNC)readLinks();if(e.key===KEY){read();readLinks();build();if(view==='week')week();if(view==='set')fill()}});
-readLinks();build();show('today');for(const id of Object.keys(M))sync(id);
+readLinks();build();show('today');sync(C.id);putAway();
 }
 </script>
 </body>
