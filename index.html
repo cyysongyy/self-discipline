@@ -448,7 +448,15 @@ const redo=()=>{pick();build();fill()};
 const warn=()=>{if(!canSave)toast('這台裝置沒辦法存檔，關掉後會不見')};
 const edit=list=>e=>{const li=e.target.closest('li'),f=e.target.dataset.f;const x=li&&list().find(x=>x.id===li.dataset.id);if(!x||!f)return;x[f]=e.target.value.trim();store();pick();build();warn()};
 $('stu').oninput=edit(()=>C.students);$('items').oninput=edit(()=>C.cards);
-$('cname').oninput=e=>{C.name=e.target.value.trim();store();build();warn()};
+/* a class that is in use is renamed only after asking, so nobody types a new class over an old one */
+$('cname').oninput=e=>{if(C.students.length)return;C.name=e.target.value.trim();store();build();warn()};
+$('cname').onchange=e=>{
+  const n=e.target.value.trim(),was=C.name;if(n===was)return;e.target.value=was;
+  if(!n)return toast('班級名稱不能空白');
+  const a=[['改名',()=>{change(()=>{C.name=n},`改名為「${n}」`);redo()}]];
+  if(!boss)a.push(['新增另一個班級',()=>newClass(n),1]);
+  ask(`把「${was||'未命名班級'}」改名為「${n}」？`,`<p>這個班的${C.students.length}位同學和卡片紀錄會一起改成「${esc(n)}」。${boss?'':'如果是另一個班，請選「新增另一個班級」。'}</p>`,a);
+};
 $('cmotto').oninput=e=>{C.motto=e.target.value.trim();store();build();warn()};
 $('adds').onclick=()=>{const p={id:uid(),seat:String(Math.max(0,...C.students.map(x=>parseInt(x.seat)||0))+1),name:''};C.students.push(p);store();redo();$('stu').querySelector(`[data-id="${p.id}"] [data-f=name]`).focus()};
 $('addi').onclick=()=>{const used=C.cards.map(k=>k.color.toUpperCase()),k={id:uid(),name:'',say:'',color:PAL.find(c=>!used.includes(c))||PAL[0],icon:Object.keys(ICONS).find(i=>!C.cards.some(c=>c.icon===i))||'star'};C.cards.push(k);store();redo();$('items').querySelector(`[data-id="${k.id}"] [data-f=name]`).focus()};
@@ -470,7 +478,8 @@ function color(k){
   const set=c=>{k.color=c;store();redo()};
   all('.pal button').forEach(b=>b.onclick=()=>{$('dlg').close();set(b.dataset.c)});$('anyc').onchange=e=>set(e.target.value);
 }
-$('addc').onclick=()=>{const c={id:uid(),name:'新班級',motto:C.motto,students:[],cards:C.cards.map(k=>({...k,id:uid()})),days:{}};S.classes.push(c);S.cur=c.id;store();redo();scrollTo(0,0);$('cname').focus();$('cname').select();toast('新增了一個班級，宣言項目先照原來的')};
+const newClass=n=>{const c={id:uid(),name:n,motto:C.motto,students:[],cards:C.cards.map(k=>({...k,id:uid()})),days:{}};S.classes.push(c);S.cur=c.id;store();redo();scrollTo(0,0);$('cname').focus();$('cname').select();toast('新增了一個班級，宣言項目先照原來的')};
+$('addc').onclick=()=>newClass('新班級');
 $('delc').onclick=()=>ask(`刪除「${C.name||'未命名班級'}」？`,M[C.id]?'<p>只會從這台裝置移除。雲端紀錄還在，用班級代碼可以再打開。</p>':'<p>這個班的同學、宣言項目和卡片紀錄都會刪掉。</p>',[['刪除',()=>{const c=C;change(()=>{S.classes=S.classes.filter(x=>x!==c);S.cur=S.classes[0].id;delete M[c.id];saveLinks()},`刪除了「${c.name}」`);redo()}]]);
 $('paste').onclick=()=>{
   ask('貼上名單','<p>一行一位，例如「8 王小明」。沒有寫座號會自動接下去。</p><textarea id="list" aria-label="名單"></textarea>',[['加入',()=>{
