@@ -17,7 +17,7 @@
 2. 「部署 → 新增部署作業 → 網頁應用程式」。執行身分：我。誰可以存取：所有人。
 3. 複製 `/exec` 結尾的網址。
 
-Each class has a 12-character code. The code makes the record's address and its AES-GCM key on the device, so the sheet holds only encrypted text. A lost code cannot be recovered from the sheet. Two devices' changes are merged. After editing `Code.gs`, deploy a new version of the same deployment so the address stays the same.
+Each class has a 12-character code. The code makes the record's address and its AES-GCM key on the device, so class records are stored encrypted. The codes themselves are kept in the last column of the sheet, so a lost code can be looked up and the school administrator can open every class. **Anyone who can open the sheet can open the classes, so keep it private.** The administrator password is set as `MASTER` in Apps Script only; never commit it. Wrong guesses are limited per day. Two devices' changes are merged. After editing `Code.gs`, deploy a new version of the same deployment so the address stays the same.
 
 **Never commit student names.** The page starts empty; class lists are typed in or imported on each device.
 
